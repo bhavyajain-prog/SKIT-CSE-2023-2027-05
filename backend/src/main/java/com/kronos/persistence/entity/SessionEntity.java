@@ -30,6 +30,13 @@ public class SessionEntity extends BaseEntity {
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "preferred_room_id")
     private RoomEntity preferredRoom;
+
+    @Column(nullable = false)
+    private int slotDuration;
+
+    @ManyToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = "job_id")
+    private TimetableJobEntity job;
 }
 
 // TODO: Link this with the job_id for handling multiple requests at once
