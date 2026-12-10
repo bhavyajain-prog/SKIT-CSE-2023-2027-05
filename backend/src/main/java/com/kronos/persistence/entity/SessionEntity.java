@@ -31,6 +31,14 @@ public class SessionEntity extends BaseEntity {
     @JoinColumn(name = "preferred_room_id")
     private RoomEntity preferredRoom;
 
+    @Column(nullable = false)
+    private int slotDuration;
+
+    @ManyToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = "job_id")
+    private TimetableJobEntity job;
+}
+
     // Number of consecutive slots this session takes.
     @Column(nullable = false)
     private int slotDuration;
