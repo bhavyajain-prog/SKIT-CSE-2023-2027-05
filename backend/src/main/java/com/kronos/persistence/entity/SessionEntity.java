@@ -39,4 +39,11 @@ public class SessionEntity extends BaseEntity {
     private TimetableJobEntity job;
 }
 
-// TODO: Link this with the job_id for handling multiple requests at once
+    // Number of consecutive slots this session takes.
+    @Column(nullable = false)
+    private int slotDuration;
+
+    @ManyToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = "timetable_id")
+    private TimetableEntity timetable;
+}

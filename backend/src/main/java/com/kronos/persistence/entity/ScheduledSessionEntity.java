@@ -31,4 +31,6 @@ public class ScheduledSessionEntity extends BaseEntity {
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "job_id")
     private TimetableJobEntity job;
+    @JoinColumn(name = "timetable_id")
+    private TimetableEntity timetable;
 }
