@@ -18,6 +18,7 @@ import com.kronos.service.exception.BadRequestException;
 import com.kronos.service.exception.ResourceNotFoundException;
 import com.kronos.service.mapper.EngineModelMapper;
 import com.kronos.web.dto.TimetableDtos.GenerateRequest;
+import com.kronos.web.dto.TimetableDtos.PlacementAlgorithm;
 import com.kronos.web.dto.TimetableDtos.SessionSlot;
 import com.kronos.web.dto.TimetableDtos.TimetableDetail;
 import org.junit.jupiter.api.BeforeEach;
@@ -106,6 +107,18 @@ class TimetableServiceTest {
         });
         verify(sessionRepository).saveAll(anyIterable());
         verify(scheduledSessionRepository).saveAll(anyIterable());
+    }
+
+    @Test
+    void heuristicAlgorithmPlacesEverySessionToo() {
+        SubjectEntity maths = subject(1L, "MA101", 3, 1, SubjectType.LECTURE);
+        givenMasterData(maths, 30, 40);
+
+        TimetableDetail detail = service.generate(
+                new GenerateRequest("Odd semester", 5, MAX_SLOTS, LUNCH, PlacementAlgorithm.HEURISTIC));
+
+        assertThat(detail.summary().scheduledCount()).isEqualTo(3);
+        assertThat(detail.scheduled()).allSatisfy(slot -> assertThat(slot.startSlot()).isNotEqualTo(LUNCH));
     }
 
     @Test
@@ -265,7 +278,7 @@ class TimetableServiceTest {
     }
 
     private static GenerateRequest request(Integer lunchStart) {
-        return new GenerateRequest("Odd semester", 5, MAX_SLOTS, lunchStart);
+        return new GenerateRequest("Odd semester", 5, MAX_SLOTS, lunchStart, null);
     }
 
     private static TimetableEntity timetable(long id) {

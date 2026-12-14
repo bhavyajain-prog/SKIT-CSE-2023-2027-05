@@ -17,13 +17,18 @@ public final class TimetableDtos {
     /**
      * Settings for one generation run. Days run from Monday; slots are numbered
      * from 0. {@code lunchStart} is the slot no session may span, or null for
-     * no lunch break.
+     * no lunch break. {@code algorithm} defaults to constraint propagation.
      */
     public record GenerateRequest(
             @NotBlank @Size(max = 255) String name,
             @NotNull @Min(1) @Max(6) Integer weekDays,
             @NotNull @Min(1) @Max(16) Integer maxSlots,
-            @Min(0) Integer lunchStart) {
+            @Min(0) Integer lunchStart,
+            PlacementAlgorithm algorithm) {
+    }
+
+    public enum PlacementAlgorithm {
+        CONSTRAINT_PROPAGATION, HEURISTIC
     }
 
     public record TimetableSummary(
