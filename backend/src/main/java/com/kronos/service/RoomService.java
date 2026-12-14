@@ -4,6 +4,7 @@ import com.kronos.persistence.entity.BatchEntity;
 import com.kronos.persistence.entity.RoomEntity;
 import com.kronos.persistence.repository.BatchRepository;
 import com.kronos.persistence.repository.RoomRepository;
+import com.kronos.service.exception.ResourceNotFoundException;
 import com.kronos.service.mapper.RoomMapper;
 import com.kronos.web.dto.RoomDto;
 import lombok.RequiredArgsConstructor;
@@ -27,7 +28,7 @@ public class RoomService {
 
     public RoomDto getRoomById(Long id) {
         RoomEntity entity = roomRepository.findById(id)
-                .orElseThrow(() -> new RuntimeException("Room not found with ID: " + id));
+                .orElseThrow(() -> new ResourceNotFoundException("Room", id));
         return roomMapper.toDto(entity);
     }
 
@@ -43,7 +44,7 @@ public class RoomService {
     @Transactional
     public RoomDto updateRoom(Long id, RoomDto dto) {
         RoomEntity existing = roomRepository.findById(id)
-                .orElseThrow(() -> new RuntimeException("Room not found with ID: " + id));
+                .orElseThrow(() -> new ResourceNotFoundException("Room", id));
 
         existing.setName(dto.getName());
         existing.setCapacity(dto.getCapacity());
@@ -61,7 +62,7 @@ public class RoomService {
     private void assignFixedBatchIfPresent(Long batchId, RoomEntity roomEntity) {
         if (batchId != null) {
             BatchEntity batch = batchRepository.findById(batchId)
-                    .orElseThrow(() -> new RuntimeException("Fixed Batch not found with ID: " + batchId));
+                    .orElseThrow(() -> new ResourceNotFoundException("Batch", batchId));
             roomEntity.setFixedBatch(batch);
         } else {
             roomEntity.setFixedBatch(null);
