@@ -8,6 +8,7 @@ import lombok.Getter;
 @Getter
 public class Subject {
     private long id;
+    private String subjectCode;
     private String name;
     private int weight; // lectures per week
     private int slotDuration; // no of slots per instance

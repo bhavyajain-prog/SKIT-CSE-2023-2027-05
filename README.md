@@ -2,6 +2,25 @@
 
 A monorepo college project with a Spring Boot backend and a React/TypeScript frontend, currently in scaffolding stage.
 
+## Make commands
+
+Run `make` to list them. Needs `make`, Docker, Java 25 and Node.
+
+| Command | What it does |
+|---|---|
+| `make test` | Backend tests, then frontend lint and build |
+| `make test-backend` | Backend tests; starts a throwaway Postgres on `localhost:5432` |
+| `make test-frontend` | Frontend `npm ci`, lint and build |
+| `make test-db` / `make test-db-down` | Start / remove the test Postgres |
+| `make dev-db` / `make dev-db-down` | Start / stop a dev Postgres on `localhost:5433` (data kept in a volume) |
+| `make dev-backend` | Backend on `:8080` against the dev Postgres (reads `JWT_SECRET` etc. from `.env`) |
+| `make dev-frontend` | Vite dev server on `:5173` |
+| `make up` / `make down` | Build and start / stop the full Docker stack on `:3000` |
+| `make build`, `make logs`, `make ps`, `make restart` | Docker image build, log follow, status, rebuild and recreate |
+| `make clean` | Remove `backend/target` and `frontend/dist` |
+
+The sections below show the underlying commands.
+
 ## Getting started
 
 ### Run everything with Docker
@@ -48,9 +67,9 @@ Build for production:
 npm run build
 ```
 
-Run tests:
+Check lint and types (there is no test runner yet):
 ```bash
-npm test
+npm run lint && npm run build
 ```
 
 <!-- CI verification commit -->

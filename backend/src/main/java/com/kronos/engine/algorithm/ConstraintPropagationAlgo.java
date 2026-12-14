@@ -1,11 +1,11 @@
 package com.kronos.engine.algorithm;
 
 import com.kronos.engine.TimeTableState;
+import com.kronos.engine.constraints.Constraints;
 import com.kronos.engine.model.Room;
 import com.kronos.engine.model.ScheduledSession;
 import com.kronos.engine.model.Session;
 import com.kronos.enums.WeekDay;
-import com.kronos.engine.constraints.Constraints;
 
 import java.util.*;
 
@@ -34,6 +34,13 @@ public class ConstraintPropagationAlgo extends AbstractPlacementAlgo{
         this.constraints = constraints != null ? constraints : new ArrayList<>();
 
         this.state = new TimeTableState(weekDays, maxSlots, lunchStart);
+        initializeLockedSessions(state);
+        for (ScheduledSession lockedSession : this.lockedSessions) {
+            Session session = lockedSession.getSession();
+            int day = lockedSession.getWeekDay().ordinal();
+            placedSessions.add(new PlacedSession(session, lockedSession.getAssignedRoom(), day, lockedSession.getStartSlot()));
+            placedSessionIds.add(session.getId());
+        }
     }
 
     @Override
@@ -86,7 +93,10 @@ public class ConstraintPropagationAlgo extends AbstractPlacementAlgo{
 
         // Sort by constraint score DESC (most constrained first)
         // Then by slotDuration DESC (longer sessions first)
-        sessions.sort(Comparator.comparingDouble((Session s) -> constraintScore.getOrDefault(s, 0.0)).reversed().thenComparingInt(Session::getSlotDuration).reversed().thenComparingLong(s -> s.getTeacher().getId()).thenComparingLong(s -> s.getBatch().getId()));
+        sessions.sort(Comparator.comparingDouble((Session s) -> constraintScore.getOrDefault(s, 0.0)).reversed()
+                .thenComparing(Comparator.comparingInt(Session::getSlotDuration).reversed())
+                .thenComparingLong(s -> s.getTeacher().getId())
+                .thenComparingLong(s -> s.getBatch().getId()));
     }
 
     @Override
@@ -203,7 +213,7 @@ public class ConstraintPropagationAlgo extends AbstractPlacementAlgo{
 
         for (TimeSlot slot : sampledSlots) {
             // Base score from LCV (negative impact)
-            double score = -calculateConstraintImpact(session, slot, unplaced);
+            double score = -calculateConstraintImpact(session, slot.startSlot, slot.room, unplaced);
 
             // Bonus for preferred room
             if (session.getPreferredRoom() != null && slot.room.getId() == session.getPreferredRoom().getId()) {
@@ -263,7 +273,7 @@ public class ConstraintPropagationAlgo extends AbstractPlacementAlgo{
      * Calculate how many valid slots would be removed from other sessions
      * if we place this session at the given slot
      */
-    private int calculateConstraintImpact(Session session, TimeSlot slot, List<Session> unplacedSessions) {
+    int calculateConstraintImpact(Session session, int startSlot, Room room, List<Session> unplacedSessions) {
         int impact = 0;
         int duration = session.getSlotDuration();
 
@@ -274,27 +284,25 @@ public class ConstraintPropagationAlgo extends AbstractPlacementAlgo{
 
             if (!sameTeacher && !sameBatch) {
                 // Check room conflict
-                if (other.getPreferredRoom() == null || slot.room.getId() != other.getPreferredRoom().getId()) {
+                if (other.getPreferredRoom() == null || room.getId() != other.getPreferredRoom().getId()) {
                     continue;
                 }
                 // Potential room conflict
             }
 
-            // Count estimated conflicting slots
+            // Count potential starts for the other session that overlap this placement.
             int otherDuration = other.getSlotDuration();
-            int otherEnd = slot.startSlot + otherDuration;
-            int thisEnd = slot.startSlot + duration;
-
-            // Overlap check
-            boolean timeOverlap = !(otherEnd <= slot.startSlot || slot.startSlot >= thisEnd);
-
-            if (timeOverlap) {
-                if (sameTeacher || sameBatch) {
-                    impact += 2; // Higher impact for teacher/batch conflicts
-                } else {
-                    impact += 1;
+            int firstOtherStart = Math.max(0, startSlot - otherDuration + 1);
+            int lastOtherStart = Math.min(maxSlots - otherDuration, startSlot + duration - 1);
+            int overlappingStarts = 0;
+            for (int otherStart = firstOtherStart; otherStart <= lastOtherStart; otherStart++) {
+                int otherLastSlot = otherStart + otherDuration - 1;
+                boolean crossesLunch = otherStart <= lunchStart && otherLastSlot >= lunchStart;
+                if (!crossesLunch) {
+                    overlappingStarts++;
                 }
             }
+            impact += overlappingStarts * (sameTeacher || sameBatch ? 2 : 1);
         }
 
         return impact;

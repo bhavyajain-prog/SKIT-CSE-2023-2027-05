@@ -1,10 +1,10 @@
 package com.kronos.engine;
 
+import com.kronos.engine.constraints.Constraints;
 import com.kronos.engine.model.Room;
 import com.kronos.engine.model.Session;
 import lombok.Data;
 import lombok.Getter;
-import com.kronos.engine.constraints.Constraints;
 
 import java.util.HashMap;
 import java.util.List;
@@ -154,8 +154,11 @@ public int getHeuristicScore(Session session, Room room, int day, int start, Lis
 
 
 public boolean canPlace(Session session, Room room, int day, int start) {
+    if (session == null || room == null || session.getTeacher() == null || session.getBatch() == null) return false;
     int duration = session.getSlotDuration();
-    if (start + duration > maxSlots) return false;
+    if (day < 0 || day >= workDays || start < 0 || duration <= 0 || start + duration > maxSlots) return false;
+    if (room.getCapacity() < session.getBatch().getStrength()) return false;
+    if (room.getFixedBatch() != null && room.getFixedBatch().getId() != session.getBatch().getId()) return false;
     // The Golden Lunch Check
     int lastSlot = start + duration - 1;
     if (start <= LUNCH_START && lastSlot >= LUNCH_START) return false;

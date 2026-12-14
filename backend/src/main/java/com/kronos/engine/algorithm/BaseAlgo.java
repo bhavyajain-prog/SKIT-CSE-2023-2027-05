@@ -5,7 +5,6 @@ import com.kronos.enums.WeekDay;
 
 import java.security.SecureRandom;
 import java.util.*;
-import java.util.stream.Collectors;
 
 public class BaseAlgo implements Algo {
     private final int maxSlots;
@@ -41,25 +40,16 @@ public class BaseAlgo implements Algo {
             assigned.put(subject.getId(), randPick);
         }
 
-        // Filter rooms with more than required capacity
-        PriorityQueue<Room> eligibleRooms = rooms.stream()
-                .filter(room -> room.getCapacity() >= batch.getStrength() && room.getFixedBatch() == null)
-                .collect(Collectors.toCollection(() ->
-                        new PriorityQueue<>(Comparator.comparingInt(Room::getCapacity))
-                ));
+        // Filter rooms with enough capacity that are either unassigned or assigned to this batch.
+        List<Room> eligibleRooms = rooms.stream()
+                .filter(room -> room.getCapacity() >= batch.getStrength())
+                .filter(room -> room.getFixedBatch() == null || room.getFixedBatch().getId() == batch.getId())
+                .sorted(Comparator.comparingInt(Room::getCapacity))
+                .toList();
         if (eligibleRooms.isEmpty())
             throw new IllegalStateException("No room available");
 
-        // 2 possibilities - single room
-        // TODO: When multiple batches will be there, we need to make sure nothing collides
-        Room selectedRoom;
-        if (fixedRooms) {
-            selectedRoom = eligibleRooms.poll(); // This will be used everywhere for this batch
-            selectedRoom = new Room(selectedRoom, batch);
-        } else {
-            selectedRoom = eligibleRooms.poll(); // This will be used everywhere for this batch
-            selectedRoom = new Room(selectedRoom, batch);
-        }
+        Room fixedRoom = fixedRooms ? new Room(eligibleRooms.getFirst(), batch) : null;
 
         // Build all sessions as per subject weights
         List<Session> allSessions = new LinkedList<>();
@@ -95,7 +85,12 @@ public class BaseAlgo implements Algo {
                 int rand = random.nextInt(totSessions);
                 day = rand / maxSlots;
                 start = rand % maxSlots;
-            } while (!canPlace(filled, teacherAllocations, roomAllocations, teacherId, selectedRoom.getId(), day, start, duration));
+                Room candidateRoom = fixedRooms ? fixedRoom : eligibleRooms.get(random.nextInt(eligibleRooms.size()));
+                if (canPlace(filled, teacherAllocations, roomAllocations, teacherId, candidateRoom.getId(), day, start, duration)) {
+                    fixedRoom = candidateRoom;
+                    break;
+                }
+            } while (true);
 
             // Mark slots as filled
             for (int i = 0; i < duration; i++) {
@@ -106,15 +101,15 @@ public class BaseAlgo implements Algo {
                 teacherAllocations.get(teacherId)[day][start + i] = true;
 
                 // Mark room as allocated
-                roomAllocations.computeIfAbsent(selectedRoom.getId(), k -> new boolean[workDays][maxSlots]);
-                roomAllocations.get(selectedRoom.getId())[day][start + i] = true;
+                roomAllocations.computeIfAbsent(fixedRoom.getId(), k -> new boolean[workDays][maxSlots]);
+                roomAllocations.get(fixedRoom.getId())[day][start + i] = true;
             }
 
             scheduledSessions.add(ScheduledSession.builder()
                     .session(session)
                     .weekDay(WeekDay.values()[day])
-                    .startSlot(start + 1)
-                    .assignedRoom(selectedRoom)
+                    .startSlot(start)
+                    .assignedRoom(fixedRoom)
                     .build());
         }
         return ScheduledResult.builder().sessions(scheduledSessions).build();
