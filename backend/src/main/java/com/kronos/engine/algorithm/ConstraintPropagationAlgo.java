@@ -184,13 +184,7 @@ public class ConstraintPropagationAlgo extends AbstractPlacementAlgo{
             }
         }
 
-        // Then check custom constraints if any
-        if (!constraints.isEmpty()) {
-            int score = state.getHeuristicScore(session, room, day, start, constraints);
-            return score > -(Integer.MAX_VALUE / 2);
-        }
-
-        return true;
+        return state.satisfiesHardConstraints(session, room, day, start, constraints);
     }
 
     /**

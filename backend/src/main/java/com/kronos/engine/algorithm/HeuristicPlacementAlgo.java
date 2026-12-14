@@ -56,7 +56,8 @@ public class HeuristicPlacementAlgo extends AbstractPlacementAlgo{
 
             // Preferred Room
             Room prefferedRoom = session.getPreferredRoom();
-            if (prefferedRoom != null && state.canPlace(session, prefferedRoom, day, start)) {
+            if (prefferedRoom != null && state.canPlace(session, prefferedRoom, day, start)
+                    && state.satisfiesHardConstraints(session, prefferedRoom, day, start, constraints)) {
                 int score = state.getHeuristicScore(session, prefferedRoom, day, start, constraints);
                 if (score >= GOOD_ENOUGH_SCORE) {
                     executePlacement(session, prefferedRoom, day, start, scheduledSessions);
@@ -76,7 +77,8 @@ public class HeuristicPlacementAlgo extends AbstractPlacementAlgo{
                 if (prefferedRoom != null && prefferedRoom.getId() == room.getId()) continue;
                 if (room.getCapacity() < session.getBatch().getStrength()) continue;
 
-                if (state.canPlace(session, room, day, start)) {
+                if (state.canPlace(session, room, day, start)
+                        && state.satisfiesHardConstraints(session, room, day, start, constraints)) {
                     int score = state.getHeuristicScore(session, room, day, start, constraints);
                     evaluations++;
                     if (score >= GOOD_ENOUGH_SCORE) {

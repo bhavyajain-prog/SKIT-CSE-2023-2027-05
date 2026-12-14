@@ -13,12 +13,12 @@ public class TeacherUnavailabilityConstraint implements Constraints{
 
     @Override
     public int evaluate(Session session, Room room, int day, int start, TimeTableState state) {
-        long teacherId = session.getTeacher().getId();
-        if (unavailableTeachers.containsKey(teacherId)) {
-            if (unavailableTeachers.get(teacherId).contains(day)) {
-                return -(Integer.MIN_VALUE / 2);
-            }
-        }
         return 0;
+    }
+
+    @Override
+    public boolean isHardConstraintSatisfied(Session session, Room room, int day, int start, TimeTableState state) {
+        long teacherId = session.getTeacher().getId();
+        return !unavailableTeachers.getOrDefault(teacherId, Set.of()).contains(day);
     }
 }
