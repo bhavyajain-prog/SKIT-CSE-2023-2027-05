@@ -15,7 +15,8 @@ body:json {
     "name": "Odd semester draft",
     "weekDays": 5,
     "maxSlots": 8,
-    "lunchStart": 4
+    "lunchStart": 4,
+    "algorithm": "CONSTRAINT_PROPAGATION"
   }
 }
 
@@ -43,7 +44,7 @@ tests {
 }
 
 docs {
-  Days run from 0 (Monday); slots are numbered from 0. `lunchStart` is the slot
+  Days run from 0 (Monday); slots are numbered from 0. `algorithm` is CONSTRAINT_PROPAGATION (default) or HEURISTIC. `lunchStart` is the slot
   no session may span; leave it out for no lunch break. Sessions the engine
   could not place come back under `unscheduled` with no day, slot or room.
 }

@@ -15,7 +15,6 @@ public interface ScheduledSessionMapper {
 
     @Mapping(target = "dayOfWeek", source = "weekDay", qualifiedByName = "toDayOfWeek")
     @Mapping(target = "room", source = "assignedRoom")
-    @Mapping(target = "job", ignore = true)
     ScheduledSessionEntity toEntity(ScheduledSession session);
 
     @Named("toWeekDay")
