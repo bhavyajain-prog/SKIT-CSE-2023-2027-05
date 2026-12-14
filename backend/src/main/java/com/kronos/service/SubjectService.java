@@ -41,7 +41,7 @@ public class SubjectService {
     @Transactional
     public SubjectDto updateSubject(Long id, SubjectDto dto) {
         SubjectEntity existing = subjectRepository.findById(id)
-                .orElseThrow(() -> new RuntimeException("Subject not found with ID: " + id));
+                .orElseThrow(() -> new ResourceNotFoundException("Subject", id));
 
         existing.setSubjectCode(dto.getSubjectCode());
         existing.setSubjectName(dto.getName());
