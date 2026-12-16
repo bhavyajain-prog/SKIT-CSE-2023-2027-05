@@ -91,7 +91,7 @@ unavailability, daily load, subject spacing, preferred slot),
 | Database schema development | 2026-10-12 | 2026-10-25 | 🔄 |
 | CRUD API: faculty (teachers) | 2026-10-26 | 2026-11-08 | ⏳ |
 | Authentication and authorization (Spring Security + JWT) | 2026-11-09 | 2026-11-29 | ⏳ |
-| RBAC + multi-tenant architecture | 2026-11-30 | 2026-12-20 | ⏳ |
+| RBAC (roles and permissions) | 2026-11-30 | 2026-12-20 | ⏳ |
 | Google OAuth2 integration | 2026-12-21 | 2027-01-10 | ⏳ |
 | CSV bulk import of master data | 2027-01-11 | 2027-01-24 | ⏳ |
 | Timetable job API (async generation + status polling) | 2027-01-25 | 2027-02-21 | ⏳ |
@@ -185,6 +185,12 @@ references as `subjectIds: List<Long>`. For Room, it takes
 - [ ] Create/update/delete writes rows to `audit_log`
 - [ ] Backend CI green; one PR per resource
 - [ ] Each member commits their own work (the weekly Form-3 report counts commits per author)
+
+## Decisions
+
+- **No multi-tenant architecture is needed.** The system serves a single
+  institution, so RBAC (roles and permissions) is the whole authorization
+  scope. Form-2 wording "RBAC + multi-tenant" is superseded by this.
 
 ## Open items
 
