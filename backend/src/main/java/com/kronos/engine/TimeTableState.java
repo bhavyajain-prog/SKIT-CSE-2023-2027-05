@@ -34,8 +34,8 @@ private Session[][] getEmptyGrid() {
 
 public int getHeuristicScore(Session session, Room room, int day, int start, List<Constraints> constraints) {
     // 3. Collision = -INF (Check this first to save CPU cycles!)
-    if (!canPlace(session, room, day, start)) {
-        return -(Integer.MAX_VALUE / 2);
+    if (!canPlace(session, room, day, start) || !satisfiesHardConstraints(session, room, day, start, constraints)) {
+        return Integer.MIN_VALUE;
     }
 
     int score = 0;
@@ -152,6 +152,15 @@ public int getHeuristicScore(Session session, Room room, int day, int start, Lis
     return score;
 }
 
+public boolean satisfiesHardConstraints(Session session, Room room, int day, int start, List<Constraints> constraints) {
+    if (constraints == null) return true;
+    for (Constraints constraint : constraints) {
+        if (!constraint.isHardConstraintSatisfied(session, room, day, start, this)) {
+            return false;
+        }
+    }
+    return true;
+}
 
 public boolean canPlace(Session session, Room room, int day, int start) {
     if (session == null || room == null || session.getTeacher() == null || session.getBatch() == null) return false;
